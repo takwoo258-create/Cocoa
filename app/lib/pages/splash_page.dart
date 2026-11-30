@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/app_state.dart';
 import '../core/global.dart';
 import '../core/theme.dart';
+import '../widgets/paper.dart';
 import 'app_entry.dart';
 import 'login_page.dart';
 
@@ -43,51 +44,62 @@ class _SplashPageState extends State<SplashPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: kCocoaGradient),
+      body: PaperBackground(
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  color: Colors.white.withAlpha(30),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.favorite,
-                  color: Colors.white,
-                  size: 46,
-                ),
+              Stack(
+                clipBehavior: Clip.none,
+                children: <Widget>[
+                  Transform.rotate(
+                    angle: -0.03,
+                    child: Container(
+                      width: 96,
+                      height: 96,
+                      decoration: BoxDecoration(
+                        color: AppColors.cocoa,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: AppColors.paperWhite, width: 4),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: AppColors.ink.withAlpha(36),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.favorite,
+                        color: AppColors.paperWhite,
+                        size: 44,
+                      ),
+                    ),
+                  ),
+                  const Positioned(
+                    top: -8,
+                    left: 16,
+                    child: WashiTape(color: AppColors.tapeRose, width: 64, angle: -0.08),
+                  ),
+                ],
               ),
-              const SizedBox(height: 18),
-              const Text(
+              const SizedBox(height: 22),
+              Text(
                 'Cocoa',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 30,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 2,
-                ),
+                style: serifStyle(size: 32, weight: FontWeight.w800, letterSpacing: 3),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 '把日常的温柔，慢慢讲给你听',
-                style: TextStyle(
-                  color: Colors.white.withAlpha(200),
-                  fontSize: 12.5,
-                  letterSpacing: 1,
-                ),
+                style: serifStyle(size: 12.5, weight: FontWeight.w400, color: AppColors.inkSoft, letterSpacing: 2),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: 32),
               const SizedBox(
                 width: 22,
                 height: 22,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: Colors.white,
+                  color: AppColors.cocoa,
                 ),
               ),
             ],

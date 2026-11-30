@@ -41,25 +41,17 @@ class _SayingCardState extends State<SayingCard> {
             color: Colors.transparent,
             child: InkWell(
               onTap: widget.onRefresh,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(5),
               child: Ink(
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: <Color>[
-                      Color(0xFFFFF7EE),
-                      Color(0xFFF1D9C8),
-                      Color(0xFFE8C4B0),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: Colors.white.withAlpha(150)),
+                  color: AppColors.paperWhite,
+                  borderRadius: BorderRadius.circular(5),
+                  border: Border.all(color: AppColors.sand),
                   boxShadow: <BoxShadow>[
                     BoxShadow(
-                      color: AppColors.cocoa.withAlpha(30),
-                      blurRadius: 18,
-                      offset: const Offset(0, 8),
+                      color: AppColors.ink.withAlpha(18),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
                     ),
                   ],
                 ),

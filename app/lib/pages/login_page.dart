@@ -514,13 +514,7 @@ class _LoginPageState extends State<LoginPage> {
     final AppState state = AppScope.read(context);
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: <Color>[Color(0xFFF6E7D6), AppColors.cream],
-          ),
-        ),
+        decoration: const BoxDecoration(color: AppColors.paper),
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
@@ -535,7 +529,7 @@ class _LoginPageState extends State<LoginPage> {
                     width: 72,
                     height: 72,
                     decoration: const BoxDecoration(
-                      gradient: kCocoaGradient,
+                      color: AppColors.cocoa,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(

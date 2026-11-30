@@ -11,6 +11,7 @@ import '../core/utils.dart';
 import '../models/book.dart';
 import '../models/character.dart';
 import '../widgets/common.dart';
+import '../widgets/paper.dart';
 import '../widgets/qzone_share_sheet.dart';
 import 'diary_lock_page.dart';
 import 'reader_page.dart';
@@ -268,30 +269,40 @@ class _BookshelfPageState extends State<BookshelfPage>
         itemCount: shown.length,
         itemBuilder: (BuildContext context, int i) {
           final Book b = shown[i];
-          return GestureDetector(
+          return SpringEntrance(
+            index: i,
+            dy: 12,
+            child: Pressable(
             onTap: () => _openBook(b),
             child: Container(
-              margin: const EdgeInsets.only(bottom: 10),
+              margin: const EdgeInsets.only(bottom: 11),
               padding: const EdgeInsets.all(13),
               decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.sand),
+                color: AppColors.paperWhite,
+                borderRadius: BorderRadius.circular(5),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: AppColors.ink.withAlpha(18),
+                    blurRadius: 7,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Row(
                     children: <Widget>[
+                      if (type == 'dream') ...<Widget>[
+                        const StampBadge(label: '梦', color: AppColors.tapeSky, fontSize: 9),
+                        const SizedBox(width: 7),
+                      ],
                       Expanded(
                         child: Text(
                           b.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: serifStyle(size: 14.5, weight: FontWeight.w700),
                         ),
                       ),
                       Text(
@@ -370,6 +381,7 @@ class _BookshelfPageState extends State<BookshelfPage>
                 ],
               ),
             ),
+            ),
           );
         },
       ),
@@ -420,12 +432,8 @@ class _BookshelfPageState extends State<BookshelfPage>
           margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: <Color>[Color(0xFFF3E3D2), Color(0xFFFBF3E9)],
-            ),
-            borderRadius: BorderRadius.circular(16),
+            color: AppColors.paperDeep,
+            borderRadius: BorderRadius.circular(5),
             border: Border.all(color: AppColors.sand),
           ),
           child: Column(
@@ -543,7 +551,9 @@ class _BookshelfPageState extends State<BookshelfPage>
           _characterBar(),
           TabBar(
             controller: _tab,
-            isScrollable: false,
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             tabs: _types
                 .map((String t) => Tab(text: kBookTypeLabels[t]))
                 .toList(),

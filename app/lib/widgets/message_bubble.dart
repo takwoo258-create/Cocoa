@@ -9,6 +9,7 @@ import '../core/json_utils.dart';
 import '../core/theme.dart';
 import '../core/utils.dart';
 import '../models/chat_message.dart';
+import 'paper.dart';
 
 /// 聊天气泡：文本 / 图片 / 语音 / 提示 / 主动回复。
 class MessageBubble extends StatelessWidget {
@@ -48,7 +49,8 @@ class MessageBubble extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               color: AppColors.bubbleNotice,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: AppColors.sand),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -82,39 +84,39 @@ class MessageBubble extends StatelessWidget {
 
     final Widget body = _content(context);
 
-    return Padding(
+    return SpringEntrance(
+      dy: 12,
+      child: Padding(
       padding: EdgeInsets.fromLTRB(mine ? 52 : 12, 4, mine ? 12 : 52, 4),
       child: Column(
         crossAxisAlignment:
             mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         children: <Widget>[
           if (subject)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 4, left: 4),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4, left: 4),
               child: Text(
                 '主动来信',
-                style: TextStyle(
-                  fontSize: 10,
-                  color: AppColors.rose,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: serifStyle(size: 10, color: AppColors.rose, weight: FontWeight.w700, letterSpacing: 1.5),
               ),
             ),
           Container(
             padding: message.isImage
-                ? const EdgeInsets.all(4)
-                : const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                ? const EdgeInsets.all(5)
+                : const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
             decoration: BoxDecoration(
               color: bg,
-              borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(16),
-                topRight: const Radius.circular(16),
-                bottomLeft: Radius.circular(mine ? 16 : 4),
-                bottomRight: Radius.circular(mine ? 4 : 16),
-              ),
+              borderRadius: BorderRadius.circular(5),
               border: subject
-                  ? Border.all(color: AppColors.rose.withAlpha(120))
-                  : null,
+                  ? Border.all(color: AppColors.rose.withAlpha(110))
+                  : Border.all(color: AppColors.ink.withAlpha(mine ? 0 : 10)),
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: AppColors.ink.withAlpha(mine ? 12 : 20),
+                  blurRadius: 7,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
             child: body,
           ),
@@ -143,6 +145,7 @@ class MessageBubble extends StatelessWidget {
             ],
           ),
         ],
+      ),
       ),
     );
   }

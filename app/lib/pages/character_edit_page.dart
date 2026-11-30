@@ -296,12 +296,8 @@ class _CharacterEditPageState extends State<CharacterEditPage> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: <Color>[Color(0xFFF7E7D8), Color(0xFFFBF3E9)],
-              ),
-              borderRadius: BorderRadius.circular(16),
+              color: AppColors.paperDeep,
+              borderRadius: BorderRadius.circular(5),
               border: Border.all(color: AppColors.sand),
             ),
             child: Column(

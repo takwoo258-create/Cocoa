@@ -197,12 +197,8 @@ class _StatsPageState extends State<StatsPage> {
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[Color(0xFF7B5232), Color(0xFF5C3C25)],
-        ),
-        borderRadius: BorderRadius.circular(18),
+        color: AppColors.cocoa,
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -553,7 +549,7 @@ class _StatsPageState extends State<StatsPage> {
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
       decoration: BoxDecoration(
-        gradient: kRoseGradient,
+        color: AppColors.rose,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(

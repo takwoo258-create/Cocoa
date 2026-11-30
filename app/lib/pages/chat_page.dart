@@ -604,8 +604,9 @@ class _ChatPageState extends State<ChatPage> {
       margin: const EdgeInsets.fromLTRB(12, 2, 12, 6),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.sand.withAlpha(160),
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.paperWhite,
+        borderRadius: BorderRadius.circular(5),
+        border: Border.all(color: AppColors.sand),
       ),
       child: Row(
         children: <Widget>[
@@ -635,9 +636,9 @@ class _ChatPageState extends State<ChatPage> {
     final AppState state = AppScope.of(context);
     final bool disabled = _state.resting || !_enabled;
     return Container(
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
-      decoration: BoxDecoration(
-        color: AppColors.white,
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+      decoration: const BoxDecoration(
+        color: AppColors.paperWhite,
         border: Border(top: BorderSide(color: AppColors.sand)),
       ),
       child: Column(
@@ -691,6 +692,7 @@ class _ChatPageState extends State<ChatPage> {
                   style: IconButton.styleFrom(
                     backgroundColor: AppColors.cocoa,
                     disabledBackgroundColor: AppColors.sand,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                   ),
                   onPressed: disabled || _sending ? null : _sendText,
                   icon: const Icon(Icons.send_rounded, size: 18),
@@ -729,6 +731,7 @@ class _ChatPageState extends State<ChatPage> {
         if (i >= _messages.length) return _typingBubble();
         final ChatMessage m = _messages[i];
         return MessageBubble(
+          key: ValueKey<String>(m.id),
           message: m,
           baseUrl: state.baseUrl,
           token: state.token,
@@ -751,10 +754,17 @@ class _ChatPageState extends State<ChatPage> {
       child: Row(
         children: <Widget>[
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
             decoration: BoxDecoration(
               color: AppColors.bubbleAgent,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(5),
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: AppColors.ink.withAlpha(18),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
             child: const _TypingDots(),
           ),
@@ -780,7 +790,28 @@ class _ChatPageState extends State<ChatPage> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Text(widget.character.name),
+            Hero(
+              tag: 'char-avatar-${widget.character.id}',
+              child: Container(
+                width: 27,
+                height: 27,
+                decoration: BoxDecoration(
+                  color: AppColors.cocoa,
+                  borderRadius: BorderRadius.circular(3),
+                  border: Border.all(color: AppColors.paperWhite, width: 1.6),
+                ),
+                child: Center(
+                  child: Text(
+                    widget.character.name.isEmpty
+                        ? '?'
+                        : widget.character.name.characters.first,
+                    style: serifStyle(size: 13, weight: FontWeight.w700, color: AppColors.paperWhite),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(widget.character.name, style: serifStyle(size: 16.5, weight: FontWeight.w700)),
             const SizedBox(width: 6),
             Container(
               width: 6,

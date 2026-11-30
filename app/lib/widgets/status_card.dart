@@ -22,13 +22,14 @@ class CharacterStatusCard extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        gradient: kRoseGradient,
-        borderRadius: BorderRadius.circular(18),
+        color: AppColors.paperWhite,
+        borderRadius: BorderRadius.circular(5),
+        border: Border.all(color: AppColors.sand),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: AppColors.rose.withAlpha(50),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: AppColors.ink.withAlpha(20),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -167,8 +168,10 @@ class CharacterStatusBar extends StatelessWidget {
                   end: Alignment.bottomRight,
                   colors: <Color>[Color(0xFF1B2430), Color(0xFF2E2A3E)],
                 )
-              : kRoseGradient,
-          borderRadius: BorderRadius.circular(14),
+              : null,
+          color: state.resting ? null : AppColors.paperWhite,
+          border: state.resting ? null : Border.all(color: AppColors.sand),
+          borderRadius: BorderRadius.circular(5),
           boxShadow: <BoxShadow>[
             BoxShadow(
               color: (state.resting ? Colors.black : AppColors.rose)

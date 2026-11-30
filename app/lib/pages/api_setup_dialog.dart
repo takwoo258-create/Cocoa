@@ -142,7 +142,7 @@ class _ApiSetupDialogState extends State<ApiSetupDialog> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: const BoxDecoration(
-            gradient: kCocoaGradient,
+            color: AppColors.cocoa,
             shape: BoxShape.circle,
           ),
           child: const Icon(Icons.auto_awesome, color: Colors.white, size: 18),

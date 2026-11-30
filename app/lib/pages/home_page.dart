@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
 
 import 'package:flutter/material.dart';
 
@@ -6,6 +9,7 @@ import '../core/app_state.dart';
 import '../core/constants.dart';
 import '../core/global.dart';
 import '../core/layout.dart';
+import '../core/motion.dart';
 import '../core/json_utils.dart';
 import '../core/theme.dart';
 import '../core/ws_service.dart';
@@ -164,16 +168,16 @@ class _HomePageState extends State<HomePage>
     return GestureDetector(
       onTap: () => UpdateDialog.show(context, check: check),
       child: Container(
-      margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-      padding: const EdgeInsets.fromLTRB(12, 10, 8, 8),
+      margin: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+      padding: const EdgeInsets.fromLTRB(12, 12, 8, 8),
       decoration: BoxDecoration(
-        gradient: kCocoaGradient,
-        borderRadius: BorderRadius.circular(14),
+        color: AppColors.paperWhite,
+        borderRadius: BorderRadius.circular(5),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: AppColors.cocoa.withAlpha(60),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: AppColors.ink.withAlpha(24),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -183,22 +187,18 @@ class _HomePageState extends State<HomePage>
           Row(
             children: <Widget>[
               const Icon(Icons.new_releases_outlined,
-                  size: 16, color: Colors.white),
+                  size: 16, color: AppColors.rose),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   '发现新版本 ${latest.displayLabel}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: serifStyle(size: 13, weight: FontWeight.w700),
                 ),
               ),
               IconButton(
                 visualDensity: VisualDensity.compact,
                 tooltip: '忽略该版本',
-                icon: const Icon(Icons.close, size: 16, color: Colors.white),
+                icon: const Icon(Icons.close, size: 16, color: AppColors.inkSoft),
                 onPressed: () => state.ignoreVersion(latest.tag),
               ),
             ],
@@ -210,8 +210,8 @@ class _HomePageState extends State<HomePage>
                 latest.notesSummary,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: Colors.white.withAlpha(220),
+                style: const TextStyle(
+                  color: AppColors.inkSoft,
                   fontSize: 10.5,
                   height: 1.45,
                 ),
@@ -226,8 +226,8 @@ class _HomePageState extends State<HomePage>
                     '当前 v$kAppVersion · 来源 ${check.source}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: Colors.white.withAlpha(170),
+                    style: const TextStyle(
+                      color: AppColors.inkFaint,
                       fontSize: 9.5,
                     ),
                   ),
@@ -238,7 +238,7 @@ class _HomePageState extends State<HomePage>
                 style: TextButton.styleFrom(
                   minimumSize: const Size(0, 30),
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.inkSoft,
                   textStyle: const TextStyle(fontSize: 11),
                 ),
                 child: const Text('下次再提醒'),
@@ -246,8 +246,8 @@ class _HomePageState extends State<HomePage>
               FilledButton(
                 onPressed: () => UpdateDialog.show(context, check: check),
                 style: FilledButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: AppColors.cocoa,
+                  backgroundColor: AppColors.cocoa,
+                  foregroundColor: AppColors.paperWhite,
                   minimumSize: const Size(0, 30),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   textStyle: const TextStyle(
@@ -304,7 +304,13 @@ class _HomePageState extends State<HomePage>
               parent: _tabFade,
               curve: Curves.easeOut,
             ),
-            child: IndexedStack(index: _index, children: pages),
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.012),
+                end: Offset.zero,
+              ).animate(CurvedAnimation(parent: _tabFade, curve: Curves.easeOutCubic)),
+              child: IndexedStack(index: _index, children: pages),
+            ),
           ),
         ),
       ],
@@ -328,11 +334,11 @@ class _HomePageState extends State<HomePage>
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const Icon(Icons.coffee, size: 18, color: AppColors.cocoa),
-            const SizedBox(width: 6),
+            const Icon(Icons.coffee, size: 17, color: AppColors.cocoa),
+            const SizedBox(width: 7),
             Text(
               _titles[_index],
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              style: serifStyle(size: 18, weight: FontWeight.w700, letterSpacing: 1),
             ),
           ],
         ),
@@ -381,34 +387,127 @@ class _HomePageState extends State<HomePage>
           : body,
       bottomNavigationBar: useRail
           ? null
-          : NavigationBar(
-              selectedIndex: _index,
-              onDestinationSelected: _selectTab,
-              destinations: const <NavigationDestination>[
-                NavigationDestination(
-                  icon: Icon(Icons.favorite_border),
-                  selectedIcon: Icon(Icons.favorite),
-                  label: '角色',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.menu_book_outlined),
-                  selectedIcon: Icon(Icons.menu_book),
-                  label: '书架',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.insights_outlined),
-                  selectedIcon: Icon(Icons.insights),
-                  label: '统计',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.settings_outlined),
-                  selectedIcon: Icon(Icons.settings),
-                  label: '设置',
-                ),
-              ],
+          : JournalNavBar(
+              index: _index,
+              onSelect: _selectTab,
             ),
     );
   }
+}
+
+/// v2.1.0 手账底部导航：撕纸边 + 衬线标签 + 墨点指示器 + 触感反馈。
+class JournalNavBar extends StatelessWidget {
+  const JournalNavBar({super.key, required this.index, required this.onSelect});
+
+  final int index;
+  final ValueChanged<int> onSelect;
+
+  static const List<IconData> _icons = <IconData>[
+    Icons.favorite_border,
+    Icons.menu_book_outlined,
+    Icons.insights_outlined,
+    Icons.settings_outlined,
+  ];
+  static const List<IconData> _activeIcons = <IconData>[
+    Icons.favorite,
+    Icons.menu_book,
+    Icons.insights,
+    Icons.settings,
+  ];
+  static const List<String> _labels = <String>['角色', '书架', '统计', '设置'];
+
+  @override
+  Widget build(BuildContext context) {
+    final AppState state = AppScope.of(context);
+    final Duration dur = motionDuration(state, const Duration(milliseconds: 240));
+    return CustomPaint(
+      painter: _TornTopPainter(),
+      child: Container(
+        color: AppColors.paperWhite,
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom * 0.6),
+        child: Row(
+          children: List<Widget>.generate(4, (int i) {
+            final bool active = i == index;
+            return Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  if (i == index) return;
+                  if (state.motion != 'off') HapticFeedback.selectionClick();
+                  onSelect(i);
+                },
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 10, bottom: 8),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      AnimatedScale(
+                        scale: active ? 1.08 : 1,
+                        duration: dur,
+                        curve: Curves.easeOutBack,
+                        child: Icon(
+                          active ? _activeIcons[i] : _icons[i],
+                          size: 21,
+                          color: active ? AppColors.cocoa : AppColors.inkFaint,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        _labels[i],
+                        style: TextStyle(
+                          fontFamily: kSerifFamily,
+                          fontSize: 10.5,
+                          fontWeight: active ? FontWeight.w700 : FontWeight.w400,
+                          color: active ? AppColors.cocoa : AppColors.inkSoft,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      AnimatedContainer(
+                        duration: dur,
+                        curve: Curves.easeOut,
+                        width: active ? 16 : 0,
+                        height: 2.6,
+                        decoration: BoxDecoration(
+                          color: AppColors.rose.withAlpha(active ? 200 : 0),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
+}
+
+class _TornTopPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final math.Random rng = math.Random(5);
+    final Path path = Path()..moveTo(0, 4);
+    for (double x = 0; x <= size.width; x += 7) {
+      path.lineTo(x, 1 + rng.nextDouble() * 3.4);
+    }
+    path.lineTo(size.width, 8);
+    path.lineTo(0, 8);
+    path.close();
+    canvas.drawPath(path, Paint()..color = AppColors.paperWhite);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = AppColors.ink.withAlpha(14)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _TornTopPainter oldDelegate) => false;
 }
 
 /// 通用的“没有角色”引导。

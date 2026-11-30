@@ -11,6 +11,7 @@ import '../core/theme.dart';
 import '../core/utils.dart';
 import '../models/character.dart';
 import '../widgets/common.dart';
+import '../widgets/paper.dart';
 import '../widgets/saying_card.dart';
 import 'api_setup_dialog.dart';
 import 'character_edit_page.dart';
@@ -382,130 +383,142 @@ class CharacterListPageState extends State<CharacterListPage> {
 
   Widget _card(Character c) {
     final bool sleeping = c.state.resting;
-    return GestureDetector(
-      onTap: () => _openChat(c),
-      onLongPress: () => _showActions(c),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: <Color>[AppColors.white, AppColors.sand.withAlpha(120)],
-          ),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.sand),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final int idx = _characters.indexOf(c);
+    final double tilt = ((c.id.hashCode % 5) - 2) * 0.0045;
+    final Color tape = <Color>[
+      AppColors.tapeRose,
+      AppColors.tapeSage,
+      AppColors.tapeLatte,
+      AppColors.tapeSky,
+    ][idx.abs() % 4];
+    return SpringEntrance(
+      index: idx < 0 ? 0 : idx,
+      child: Pressable(
+        onTap: () => _openChat(c),
+        onLongPress: () => _showActions(c),
+        child: Stack(
+          clipBehavior: Clip.none,
           children: <Widget>[
-            Row(
-              children: <Widget>[
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: const BoxDecoration(
-                    gradient: kCocoaGradient,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: Text(
-                      c.name.isEmpty ? '?' : c.name.characters.first,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            PaperSheet(
+              rotate: tilt,
+              margin: const EdgeInsets.only(bottom: 14, top: 6),
+              padding: const EdgeInsets.fromLTRB(14, 16, 10, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
                     children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          Text(
-                            c.name,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
+                      Hero(
+                        tag: 'char-avatar-${c.id}',
+                        child: Container(
+                          width: 52,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: AppColors.cocoa,
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: AppColors.paperWhite, width: 2.5),
+                            boxShadow: <BoxShadow>[
+                              BoxShadow(
+                                color: AppColors.ink.withAlpha(30),
+                                blurRadius: 5,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Text(
+                              c.name.isEmpty ? '?' : c.name.characters.first,
+                              style: serifStyle(
+                                size: 22,
+                                weight: FontWeight.w700,
+                                color: AppColors.paperWhite,
+                              ),
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          if (sleeping)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.inkSoft.withAlpha(30),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                c.state.sleepLabel,
-                                style: const TextStyle(
-                                  fontSize: 9.5,
-                                  color: AppColors.inkSoft,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Row(
+                              children: <Widget>[
+                                Flexible(
+                                  child: Text(
+                                    c.name,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: serifStyle(size: 16.5, weight: FontWeight.w700),
+                                  ),
                                 ),
+                                const SizedBox(width: 7),
+                                if (sleeping)
+                                  StampBadge(
+                                    label: c.state.sleepLabel,
+                                    color: AppColors.inkSoft,
+                                    fontSize: 9,
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              c.subtitle.isEmpty ? '尚未填写人设' : c.subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: AppColors.inkSoft,
                               ),
                             ),
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        c.subtitle.isEmpty ? '尚未填写人设' : c.subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          color: AppColors.inkSoft,
+                          ],
                         ),
+                      ),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(Icons.more_horiz, size: 20),
+                        onPressed: () => _showActions(c),
                       ),
                     ],
                   ),
-                ),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.more_horiz, size: 20),
-                  onPressed: () => _showActions(c),
-                ),
-              ],
-            ),
-            if (c.state.motion.isNotEmpty || c.state.mood.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                decoration: BoxDecoration(
-                  color: AppColors.white.withAlpha(150),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  '${c.state.moodEmoji} ${c.state.motion}${c.state.mood.isEmpty ? '' : ' · ${c.state.mood}'}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.ink),
-                ),
-              ),
-            ],
-            const SizedBox(height: 10),
-            Row(
-              children: <Widget>[
-                _metric(Icons.favorite, '亲密度 ${c.state.intimacy.toStringAsFixed(0)}'),
-                const SizedBox(width: 14),
-                _metric(Icons.calendar_today_outlined, '陪伴 ${c.state.companionDays} 天'),
-                const SizedBox(width: 14),
-                _metric(Icons.chat_bubble_outline, '${c.state.chatCount} 句'),
-                const Spacer(),
-                if (c.archived)
-                  const Text(
-                    '已归档',
-                    style: TextStyle(fontSize: 10, color: AppColors.inkSoft),
+                  if (c.state.motion.isNotEmpty || c.state.mood.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 10),
+                    Text(
+                      '${c.state.moodEmoji} ${c.state.motion}${c.state.mood.isEmpty ? '' : ' · ${c.state.mood}'}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.ink,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8),
+                    child: InkDivider(height: 6),
                   ),
-              ],
+                  Row(
+                    children: <Widget>[
+                      _metric(Icons.favorite, '亲密度 ${c.state.intimacy.toStringAsFixed(0)}'),
+                      const SizedBox(width: 14),
+                      _metric(Icons.calendar_today_outlined, '陪伴 ${c.state.companionDays} 天'),
+                      const SizedBox(width: 14),
+                      _metric(Icons.chat_bubble_outline, '${c.state.chatCount} 句'),
+                      const Spacer(),
+                      if (c.archived)
+                        const StampBadge(label: '已归档', color: AppColors.inkFaint, fontSize: 9),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            Positioned(
+              top: -2,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: WashiTape(color: tape, angle: tilt * 6 - 0.03),
+              ),
             ),
           ],
         ),

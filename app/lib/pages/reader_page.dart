@@ -5,6 +5,7 @@ import '../core/json_utils.dart';
 import '../core/theme.dart';
 import '../core/utils.dart';
 import '../models/book.dart';
+import '../widgets/paper.dart';
 import '../widgets/qzone_share_sheet.dart';
 
 class ReaderPage extends StatelessWidget {
@@ -27,7 +28,7 @@ class ReaderPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFDF7F0),
+      backgroundColor: AppColors.paper,
       appBar: AppBar(
         title: Text(
           kTypeLabel(book.type),
@@ -45,19 +46,15 @@ class ReaderPage extends StatelessWidget {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: pagePadding(context, top: 18, bottom: 40, side: 22),
+      body: PaperBackground(
+        child: SingleChildScrollView(
+        padding: pagePadding(context, top: 22, bottom: 40, side: 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
               book.title,
-              style: const TextStyle(
-                fontSize: 21,
-                fontWeight: FontWeight.w700,
-                height: 1.4,
-                color: AppColors.ink,
-              ),
+              style: serifStyle(size: 22, weight: FontWeight.w700, height: 1.45),
             ),
             const SizedBox(height: 8),
             Row(
@@ -99,28 +96,27 @@ class ReaderPage extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            const Divider(color: AppColors.sand),
-            const SizedBox(height: 14),
+            const InkDivider(height: 8),
+            const SizedBox(height: 16),
             SelectableText(
               book.content.isEmpty ? '（还没有正文内容）' : book.content,
               style: const TextStyle(
-                fontSize: 15,
-                height: 1.85,
+                fontFamily: kSerifFamily,
+                fontSize: 15.5,
+                height: 2.0,
                 color: AppColors.ink,
-                letterSpacing: 0.2,
+                letterSpacing: 0.3,
               ),
             ),
             const SizedBox(height: 30),
             Center(
               child: Text(
-                '— ${book.type == 'diary' ? '日记' : book.type == 'news' ? '阅读记录' : '创作'} · Cocoa —',
-                style: const TextStyle(
-                  fontSize: 10.5,
-                  color: AppColors.inkSoft,
-                ),
+                '— ${kTypeLabel(book.type)} · Cocoa —',
+                style: serifStyle(size: 10.5, weight: FontWeight.w400, color: AppColors.inkSoft, letterSpacing: 2),
               ),
             ),
           ],
+        ),
         ),
       ),
     );
@@ -136,6 +132,8 @@ class ReaderPage extends StatelessWidget {
         return '日记';
       case 'news':
         return '浏览记录';
+      case 'dream':
+        return '梦境';
       default:
         return '阅读';
     }

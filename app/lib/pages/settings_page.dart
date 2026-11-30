@@ -119,8 +119,8 @@ class SettingsPage extends StatelessWidget {
           margin: const EdgeInsets.fromLTRB(12, 10, 12, 2),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: kCocoaGradient,
-            borderRadius: BorderRadius.circular(18),
+            color: AppColors.cocoa,
+            borderRadius: BorderRadius.circular(6),
           ),
           child: Row(
             children: <Widget>[
